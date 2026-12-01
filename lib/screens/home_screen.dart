@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_logo.dart';
 import 'menu_screen.dart';
+import 'order_planner_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -44,6 +45,11 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.restaurant_menu,
                   label: 'Menu',
                   onPressed: () => _open(context, const MenuScreen()),
+                ),
+                _HomeButton(
+                  icon: Icons.add_shopping_cart,
+                  label: 'Plan an Order',
+                  onPressed: () => _open(context, const OrderPlannerScreen()),
                 ),
               ],
             ),
