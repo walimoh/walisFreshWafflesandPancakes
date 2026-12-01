@@ -7,8 +7,11 @@ import '../utils/formatters.dart';
 import '../widgets/confirm_dialog.dart';
 
 /// Builds an order plan for one day without going over the target cost.
+/// If [existingPlan] is given, the screen edits that plan instead.
 class OrderPlannerScreen extends StatefulWidget {
-  const OrderPlannerScreen({super.key});
+  const OrderPlannerScreen({super.key, this.existingPlan});
+
+  final OrderPlan? existingPlan;
 
   @override
   State<OrderPlannerScreen> createState() => _OrderPlannerScreenState();
@@ -23,6 +26,14 @@ class _OrderPlannerScreenState extends State<OrderPlannerScreen> {
   @override
   void initState() {
     super.initState();
+    final plan = widget.existingPlan;
+    if (plan != null) {
+      _date = plan.date;
+      _targetController.text = centsToText(plan.targetCents);
+      for (final item in plan.items) {
+        _selectedIds.add(item.id!);
+      }
+    }
     _loadMenu();
   }
 
@@ -106,7 +117,7 @@ class _OrderPlannerScreenState extends State<OrderPlannerScreen> {
 
     final existing = await DatabaseHelper.instance.getOrderPlanByDate(_date);
     if (!mounted) return;
-    if (existing != null) {
+    if (existing != null && existing.id != widget.existingPlan?.id) {
       final replace = await showConfirmDialog(
         context,
         title: 'Replace plan?',
@@ -117,6 +128,7 @@ class _OrderPlannerScreenState extends State<OrderPlannerScreen> {
     }
 
     final plan = OrderPlan(
+      id: widget.existingPlan?.id,
       date: _date,
       targetCents: target,
       items: _selectedItems(),
@@ -135,7 +147,9 @@ class _OrderPlannerScreenState extends State<OrderPlannerScreen> {
     final left = target - total;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Plan an Order')),
+      appBar: AppBar(
+        title: Text(widget.existingPlan == null ? 'Plan an Order' : 'Edit Order Plan'),
+      ),
       body: Column(
         children: [
           Padding(
@@ -199,7 +213,7 @@ class _OrderPlannerScreenState extends State<OrderPlannerScreen> {
           child: FilledButton.icon(
             onPressed: _save,
             icon: const Icon(Icons.save),
-            label: const Text('Save Plan'),
+            label: Text(widget.existingPlan == null ? 'Save Plan' : 'Update Plan'),
           ),
         ),
       ),

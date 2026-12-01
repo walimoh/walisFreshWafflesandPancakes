@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database_helper.dart';
 import '../models/order_plan.dart';
 import '../utils/formatters.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/order_plan_card.dart';
+import 'order_planner_screen.dart';
 
 /// Finds the plan for a date and lists every saved plan, newest first.
+/// Tap a plan to edit it, long-press it to delete it.
 class OrderPlansScreen extends StatefulWidget {
   const OrderPlansScreen({super.key});
 
@@ -53,8 +56,34 @@ class _OrderPlansScreenState extends State<OrderPlansScreen> {
     });
   }
 
+  Future<void> _editPlan(OrderPlan plan) async {
+    final saved = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => OrderPlannerScreen(existingPlan: plan)),
+    );
+    if (saved == true) {
+      await _loadPlans();
+    }
+  }
+
+  Future<void> _deletePlan(OrderPlan plan) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Delete plan?',
+      message: 'Delete the order plan for ${formatDate(plan.date)}?',
+    );
+    if (!confirmed) return;
+
+    await DatabaseHelper.instance.deleteOrderPlan(plan.id!);
+    await _loadPlans();
+  }
+
   Widget _buildCard(OrderPlan plan) {
-    return OrderPlanCard(plan: plan);
+    return OrderPlanCard(
+      plan: plan,
+      onTap: () => _editPlan(plan),
+      onLongPress: () => _deletePlan(plan),
+    );
   }
 
   @override
@@ -82,6 +111,7 @@ class _OrderPlansScreenState extends State<OrderPlansScreen> {
                 : _buildCard(_searchResult!),
           const SizedBox(height: 24),
           Text('All plans (newest first)', style: titleStyle),
+          const Text('Tap a plan to edit it. Hold it to delete it.'),
           const SizedBox(height: 8),
           if (_plans.isEmpty) const Text('No order plans saved yet.'),
           for (final plan in _plans) _buildCard(plan),

@@ -81,21 +81,48 @@ class DatabaseHelper {
     return rows.isNotEmpty ? FoodItem.fromMap(rows.first) : null;
   }
 
+  Future<int> insertFoodItem(FoodItem item) async {
+    final db = await database;
+    return db.insert('food_items', item.toMap());
+  }
+
+  Future<int> updateFoodItem(FoodItem item) async {
+    final db = await database;
+    return db.update('food_items', item.toMap(), where: 'id = ?', whereArgs: [item.id]);
+  }
+
+  /// Deletes a menu item and removes it from any saved order plans.
+  Future<void> deleteFoodItem(int id) async {
+    final db = await database;
+    await db.delete('order_plan_items', where: 'food_item_id = ?', whereArgs: [id]);
+    await db.delete('food_items', where: 'id = ?', whereArgs: [id]);
+  }
+
   // Order plans
 
-  /// Saves a plan and its items. Any plan already saved for that date is replaced.
+  /// Saves a new plan, or updates it if it already has an id.
+  /// Any other plan on the same date is replaced.
   Future<void> saveOrderPlan(OrderPlan plan) async {
     final db = await database;
 
     final existing = await getOrderPlanByDate(plan.date);
-    if (existing != null) {
+    if (existing != null && existing.id != plan.id) {
       await deleteOrderPlan(existing.id!);
     }
 
-    final planId = await db.insert('order_plans', {
+    final values = {
       'plan_date': formatDate(plan.date),
       'target_cents': plan.targetCents,
-    });
+    };
+
+    int planId;
+    if (plan.id == null) {
+      planId = await db.insert('order_plans', values);
+    } else {
+      planId = plan.id!;
+      await db.update('order_plans', values, where: 'id = ?', whereArgs: [planId]);
+      await db.delete('order_plan_items', where: 'plan_id = ?', whereArgs: [planId]);
+    }
 
     for (final item in plan.items) {
       await db.insert('order_plan_items', {
