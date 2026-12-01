@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../widgets/brand_logo.dart';
 import 'menu_screen.dart';
 import 'order_planner_screen.dart';
+import 'order_plans_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -50,6 +51,11 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.add_shopping_cart,
                   label: 'Plan an Order',
                   onPressed: () => _open(context, const OrderPlannerScreen()),
+                ),
+                _HomeButton(
+                  icon: Icons.history,
+                  label: 'Order Plans',
+                  onPressed: () => _open(context, const OrderPlansScreen()),
                 ),
               ],
             ),

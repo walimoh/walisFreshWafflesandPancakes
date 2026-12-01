@@ -1,24 +1,25 @@
-import 'package:intl/intl.dart';
+/// Formats a date as yyyy-mm-dd. The same format is stored in the database.
+String formatDate(DateTime date) {
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '${date.year}-$month-$day';
+}
 
-final _dateKeyFormat = DateFormat('yyyy-MM-dd');
-final _displayDateFormat = DateFormat('EEE, MMM d, yyyy');
+/// Formats cents as dollars, e.g. 1049 -> "$10.49".
+String formatMoney(int cents) {
+  return '\$${(cents / 100).toStringAsFixed(2)}';
+}
 
-/// Formats cents as a dollar string, e.g. 1049 -> "$10.49".
-String formatMoney(int cents) => '\$${(cents / 100).toStringAsFixed(2)}';
-
-/// Parses a dollar amount like "12.5" into cents. Returns null if invalid or negative.
-int? parseCents(String input) {
-  final value = double.tryParse(input.trim());
-  if (value == null || value < 0) return null;
+/// Turns text like "12.50" into cents. Returns null if the text is not a valid amount.
+int? parseCents(String text) {
+  final value = double.tryParse(text.trim());
+  if (value == null || value < 0) {
+    return null;
+  }
   return (value * 100).round();
 }
 
-/// Turns cents back into text for an input field, e.g. 1049 -> "10.49".
-String centsToInput(int cents) => (cents / 100).toStringAsFixed(2);
-
-/// Date format used in the database. Sorts correctly as plain text.
-String toDateKey(DateTime date) => _dateKeyFormat.format(date);
-
-DateTime fromDateKey(String key) => _dateKeyFormat.parse(key);
-
-String formatDisplayDate(DateTime date) => _displayDateFormat.format(date);
+/// Turns cents back into text for a text field, e.g. 1049 -> "10.49".
+String centsToText(int cents) {
+  return (cents / 100).toStringAsFixed(2);
+}
